@@ -46,6 +46,7 @@ spec:
             port: 8080
           initialDelaySeconds: 5
           periodSeconds: 15
+          timeoutSeconds: 5
         
         readinessProbe:
           httpGet:
@@ -53,3 +54,4 @@ spec:
             port: 8080
           initialDelaySeconds: 3
           periodSeconds: 15
+          timeoutSeconds: 5
