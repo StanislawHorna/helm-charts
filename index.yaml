@@ -1150,6 +1150,16 @@ entries:
   omada-exporter:
   - apiVersion: v2
     appVersion: 25.36.0
+    created: "2026-12-04T18:13:41.5344695Z"
+    description: A Helm chart for the TP-Link Omada exporter.
+    digest: 048ac307cd3497f2e7735f7f55f78fcfb6ab49648316558d71216b17e5ff1028
+    name: omada-exporter
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/omada-exporter-0.0.2/omada-exporter-0.0.2.tgz
+    version: 0.0.2
+  - apiVersion: v2
+    appVersion: 25.36.0
     created: "2026-05-10T21:11:16.635184123Z"
     description: A Helm chart for the TP-Link Omada exporter.
     digest: c492c4ebba165f66884d7770826e788c1a62081c1308aacb186d39acab29035b
@@ -1528,4 +1538,4 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/vikunja-0.0.1/vikunja-0.0.1.tgz
     version: 0.0.1
-generated: "2026-10-14T20:04:43.893535784Z"
+generated: "2026-12-04T18:13:41.534653694Z"
