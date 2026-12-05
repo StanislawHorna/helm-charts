@@ -24,6 +24,16 @@ entries:
   authentik:
   - apiVersion: v2
     appVersion: 2.7.5
+    created: "2026-12-05T15:57:34.045854332Z"
+    description: Authentik deployment for Kubernetes
+    digest: b043e56e6a78ced8c1d3b1f9526ce0f35498bd0d8a42c65e545ed53a9431c0b6
+    name: authentik
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/authentik-0.0.7/authentik-0.0.7.tgz
+    version: 0.0.7
+  - apiVersion: v2
+    appVersion: 2.7.5
     created: "2026-12-05T15:55:02.800789718Z"
     description: Authentik deployment for Kubernetes
     digest: da62248b2fc0299f38f480ba22aad5dd1f6b260b693f8185edb300f7603fe734
@@ -1578,4 +1588,4 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/vikunja-0.0.1/vikunja-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-05T15:55:02.80100292Z"
+generated: "2026-12-05T15:57:34.045962705Z"
