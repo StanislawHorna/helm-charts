@@ -1,4 +1,4 @@
-{{ if .Values.gateway.enabled }}
+{{- if .Values.gateway.enabled }}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -6,9 +6,9 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   parentRefs:
-    - group: gateway.networking.k8s.io	
+    - group: gateway.networking.k8s.io
       kind: Gateway
-      name: {{ .Values.gateway.gatewayName}}
+      name: {{ .Values.gateway.gatewayName }}
       namespace: {{ .Values.gateway.gatewayNamespace }}
       sectionName: web
   hostnames:
@@ -38,8 +38,9 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   parentRefs:
-    - group: gateway.networking.k8s.io	
-      kind: Gatewayname: {{ .Values.gateway.gatewayName }}
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: {{ .Values.gateway.gatewayName }}
       namespace: {{ .Values.gateway.gatewayNamespace }}
       sectionName: websecure
   hostnames:
@@ -50,9 +51,9 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - group: ''	
-          kind: Service	
+        - group: ""
+          kind: Service
           name: {{ include "authentik.server.serviceName" . }}
           port: 9000
           weight: 1
-{{ end }}
+{{- end }}
