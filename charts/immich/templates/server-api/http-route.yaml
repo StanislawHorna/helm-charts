@@ -6,7 +6,9 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   parentRefs:
-    - name: {{ .Values.gateway.gatewayName}}
+    - group: gateway.networking.k8s.io	
+      kind: Gateway	
+      name: {{ .Values.gateway.gatewayName}}
       namespace: {{ .Values.gateway.gatewayNamespace }}
       sectionName: web
   hostnames:
@@ -18,8 +20,11 @@ spec:
             value: /
       {{- if .Values.gateway.allowHttp }}
       backendRefs:
-        - name: {{ include "immich.server.api.serviceName" . }}
+        - group: ''	
+          kind: Service
+          name: {{ include "immich.server.api.serviceName" . }}
           port: 2283
+          weight: 1
       {{- else }}
       filters:
         - type: RequestRedirect
@@ -36,7 +41,9 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   parentRefs:
-    - name: {{ .Values.gateway.gatewayName }}
+    - group: gateway.networking.k8s.io	
+      kind: Gateway	
+      name: {{ .Values.gateway.gatewayName }}
       namespace: {{ .Values.gateway.gatewayNamespace }}
       sectionName: websecure
   hostnames:
@@ -47,6 +54,9 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: {{ include "immich.server.api.serviceName" . }}
+        - group: ''	
+          kind: Service
+          name: {{ include "immich.server.api.serviceName" . }}
           port: 2283
+          weight: 1
 {{ end }}

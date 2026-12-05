@@ -11,7 +11,8 @@ spec:
   target:
     name: immich-oauth
   dataFrom:
-  - extract:
-      key: "{{ .Values.generateAuthentikOAuthSecrets.kvPrefix}}/{{ .Values.generateAuthentikOAuthSecrets.authentikHost | trimPrefix "https://" | trimPrefix "http://" }}/{{ include "immich.authentikOAuthSecrets.key_name" . }}"
-      conversionStrategy: Default
-      decodingStrategy: None
+    - extract:
+        key: "{{ .Values.generateAuthentikOAuthSecrets.kvPrefix}}/{{ .Values.generateAuthentikOAuthSecrets.authentikHost | trimPrefix "https://" | trimPrefix "http://" }}/{{ include "immich.authentikOAuthSecrets.key_name" . }}"
+        conversionStrategy: Default
+        decodingStrategy: None
+        metadataPolicy: None
