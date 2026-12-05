@@ -298,6 +298,17 @@ entries:
   immich:
   - apiVersion: v2
     appVersion: 3.1.0
+    created: "2026-12-05T20:22:16.88353111Z"
+    description: Immich deployment for Kubernetes, that supports NFS mapping for photos
+      external library.
+    digest: 617cf86c172f4d9cc3ce01f5ffa2a1dac5766c2812ae41e7450f46b9b5c1bcc6
+    name: immich
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/immich-0.0.2/immich-0.0.2.tgz
+    version: 0.0.2
+  - apiVersion: v2
+    appVersion: 3.1.0
     created: "2026-08-25T19:29:23.142880794Z"
     description: Immich deployment for Kubernetes, that supports NFS mapping for photos
       external library.
@@ -1598,4 +1609,4 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/vikunja-0.0.1/vikunja-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-05T20:05:34.743455697Z"
+generated: "2026-12-05T20:22:16.88364551Z"
