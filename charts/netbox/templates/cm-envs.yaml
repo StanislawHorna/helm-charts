@@ -17,7 +17,7 @@ data:
   AUTHENTIK_VIEWER_GROUP: "{{ .Values.generateAuthentikOAuthSecrets.viewerGroupName }}"
   
   CORS_ORIGIN_ALLOW_ALL: "true"
-  ALLOWED_HOSTS: "'*'"
+  ALLOWED_HOSTS: "{{ .Values.gateway.hostname }}"
   MEDIA_ROOT: "{{ include "netbox.mediaRoot" . }}"
   METRICS_ENABLED: "true"
 
