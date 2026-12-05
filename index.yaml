@@ -1190,6 +1190,16 @@ entries:
   netbox:
   - apiVersion: v2
     appVersion: 5.0.2
+    created: "2026-12-05T23:15:51.25054359Z"
+    description: A Helm chart for the Netbox application.
+    digest: 19d7a7e28a25eb34f5bb6411b4dafa0e24d3a46cd8ad1a26fbe3095dcf535fcc
+    name: netbox
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/netbox-0.0.4/netbox-0.0.4.tgz
+    version: 0.0.4
+  - apiVersion: v2
+    appVersion: 5.0.2
     created: "2026-12-05T20:05:34.743302016Z"
     description: A Helm chart for the Netbox application.
     digest: 0c82a53a984bfc09a8b824d93aa37227db084c80585f453ce90c3c2115049049
@@ -1609,4 +1619,4 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/vikunja-0.0.1/vikunja-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-05T20:22:16.88364551Z"
+generated: "2026-12-05T23:15:51.250718015Z"
