@@ -1,4 +1,4 @@
-{{- if include "authentik.hasCNPGCluster" . }}
+{{- if and (include "authentik.hasCNPGCluster" .) .Values.database.backup.enabled }}
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:

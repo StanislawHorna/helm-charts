@@ -19,9 +19,11 @@ spec:
         name: db-creds
 
   plugins:
+    {{- if .Values.database.backup.enabled }}
     - name: barman-cloud.cloudnative-pg.io
       enabled: true
       isWALArchiver: true
       parameters:
         barmanObjectName: {{ include "authentik.db.clusterName" . }}-s3-store
+    {{- end }}
 {{- end -}}
