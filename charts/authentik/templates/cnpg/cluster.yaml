@@ -18,8 +18,9 @@ spec:
       secret:
         name: db-creds
 
+  {{- if .Values.database.backup.enabled }}
+  
   plugins:
-    {{- if .Values.database.backup.enabled }}
     - name: barman-cloud.cloudnative-pg.io
       enabled: true
       isWALArchiver: true
