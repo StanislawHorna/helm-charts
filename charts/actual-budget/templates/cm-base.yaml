@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "actual.appName" . }}-base-config
+data:
+  ACTUAL_PORT: "{{ include "actual.http.port"  . }}"
+  ACTUAL_OPENID_ENFORCE: {{ if .Values.generateAuthentikOAuthSecrets.enabled  }}"true"{{ else }}"false"{{ end }} 
+  ACTUAL_LOGIN_METHOD: {{ if .Values.generateAuthentikOAuthSecrets.enabled  }}"openid"{{ else }}"password"{{ end }}
+  ACTUAL_OPENID_SERVER_HOSTNAME: {{ .Values.gateway.rootUrl }}
+  ACTUAL_USER_CREATION_MODE: "login"

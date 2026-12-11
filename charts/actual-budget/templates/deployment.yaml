@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "actual.appName" . }}
+  labels:
+    {{ include "actual.deployment.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{ include "actual.deployment.labels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{ include "actual.deployment.labels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: actual-budget
+          image: "{{ .Values.actualBudget.image.repository }}:{{ .Values.actualBudget.image.tag }}"
+          imagePullPolicy: {{ .Values.actualBudget.image.pullPolicy }}
+          ports:
+            - containerPort: {{ include "actual.http.port" . }}
+          env:
+          - name: DEBUG
+            value: "actual-sensitive:openid"
+          {{- if .Values.selfSingedRootCA.enabled }}
+          - name: NODE_EXTRA_CA_CERTS
+            value: /etc/ssl/certs/root-ca.crt
+          {{- end }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "actual.appName" . }}-base-config
+            - secretRef:
+                name: {{ include "actual.appName" . }}-oauth
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            {{- if .Values.selfSingedRootCA.enabled }}
+            - name: ca-volume
+              mountPath: /etc/ssl/certs/root-ca.crt
+              subPath: root-ca.crt
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          startupProbe:
+            httpGet:
+              path: /
+              port: {{ include "actual.http.port" . }}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 24
+          readinessProbe:
+            httpGet:
+              path: /
+              port: {{ include "actual.http.port" . }}
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: {{ include "actual.http.port" . }}
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "actual.appName" . }}-data
+        {{- if .Values.selfSingedRootCA.enabled }}
+        - name: ca-volume
+          secret:
+            secretName: self-signed-root-ca
+        {{- end }}
+

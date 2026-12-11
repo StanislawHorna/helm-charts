@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "actual.serviceName" . }}
+  labels:
+    {{- include "actual.deployment.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ include "actual.http.port" . }}
+      targetPort: {{ include "actual.http.port" . }}
+      protocol: TCP
+  selector:
+    {{- include "actual.deployment.labels" . | nindent 4 }}

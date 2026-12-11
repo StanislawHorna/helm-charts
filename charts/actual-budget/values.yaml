@@ -1,0 +1,49 @@
+actualBudget:
+  image:
+    repository: actualbudget/actual-server
+    tag: "26.12.0"
+    pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+gateway:
+  enabled: true
+  rootUrl: "https://actual.example.com"
+  gatewayName: traefik-gateway
+  gatewayNamespace: traefik
+  allowHttp: false
+
+persistence:
+  enabled: true
+  data:
+    size: 30Gi
+    storageClassName: "local-path-static"
+
+selfSingedRootCA:
+  enabled: true
+  ClusterSecretStoreName: "hcp-vault-secret-store"
+  kvName: "keyvault/self-signed-root-ca"
+  certificateProperty: "certificate"
+
+generateAuthentikOAuthSecrets:
+  enabled: false
+  authentikHost: "https://authentik.example.com"
+  kvPrefix: "authentik"
+
+secretsGenerator:
+  image:
+    name: ghcr.io/stanislawhorna/vault-initial-secrets-generator
+    tag: 26.24.2
+  kvName: "k8s"
+  ClusterSecretStoreName: "hcp-vault-secret-store"
+  vaultAccess:
+    externalSecret:
+      enabled: true
+      ClusterSecretStoreName: "hcp-vault-secret-store"
+      kvName: "keyvault/vault.example.com/terraform"

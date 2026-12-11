@@ -1,0 +1,6 @@
+apiVersion: v2
+name: actual-budget
+description: A Helm chart for Actual Budget
+type: application
+version: 0.0.1
+appVersion: "26.12.0"

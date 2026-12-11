@@ -1,0 +1,18 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ include "actual.appName" . }}-oauth
+  namespace: {{ .Release.Namespace }}
+spec:
+  refreshInterval: "1h"
+  secretStoreRef:
+    name: {{ .Values.secretsGenerator.ClusterSecretStoreName }}
+    kind: ClusterSecretStore
+  target:
+    name: {{ include "actual.appName" . }}-oauth
+  dataFrom:
+    - extract:
+        key: "{{ .Values.generateAuthentikOAuthSecrets.kvPrefix}}/{{ .Values.generateAuthentikOAuthSecrets.authentikHost | trimPrefix "https://" | trimPrefix "http://" }}/{{ include "actual.authentikOAuthSecrets.key_name" . }}"
+        conversionStrategy: Default
+        decodingStrategy: None
+        metadataPolicy: None
