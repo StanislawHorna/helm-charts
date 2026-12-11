@@ -1,5 +1,16 @@
 apiVersion: v1
 entries:
+  actual-budget:
+  - apiVersion: v2
+    appVersion: 26.12.0
+    created: "2026-12-11T15:43:42.410067275Z"
+    description: A Helm chart for Actual Budget
+    digest: cf2667bd186951f84cff0d089faf311b542f943bcdd75b8278bb87d92cc5e1a6
+    name: actual-budget
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/actual-budget-0.0.1/actual-budget-0.0.1.tgz
+    version: 0.0.1
   argo-cd:
   - apiVersion: v2
     appVersion: v2.10.0
@@ -1639,4 +1650,4 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/vikunja-0.0.1/vikunja-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-07T08:32:42.507888324Z"
+generated: "2026-12-11T15:43:42.410205283Z"
