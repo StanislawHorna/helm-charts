@@ -1,0 +1,201 @@
+{{- $patchSsoButton := and .Values.generateAuthentikOAuthSecrets.enabled (not (empty .Values.generateAuthentikOAuthSecrets.ssoButtonText)) -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "vaultwarden.appName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "vaultwarden.deployment.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "vaultwarden.deployment.labels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "vaultwarden.deployment.labels" . | nindent 8 }}
+    spec:
+      {{- if or .Values.selfSingedRootCA.enabled $patchSsoButton }}
+      initContainers:
+        {{- if .Values.selfSingedRootCA.enabled }}
+        - name: combine-ca-certs
+          image: "{{ .Values.vaultwarden.image.repository }}:{{ .Values.vaultwarden.image.tag }}"
+          imagePullPolicy: {{ .Values.vaultwarden.image.pullPolicy }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              if [ -f /etc/ssl/certs/ca-certificates.crt ]; then
+                cp /etc/ssl/certs/ca-certificates.crt /ca-bundle/ca-certificates.crt
+              elif [ -f /etc/ssl/cert.pem ]; then
+                cp /etc/ssl/cert.pem /ca-bundle/ca-certificates.crt
+              else
+                touch /ca-bundle/ca-certificates.crt
+              fi
+              echo "" >> /ca-bundle/ca-certificates.crt
+              cat /custom-ca/root-ca.crt >> /ca-bundle/ca-certificates.crt
+          volumeMounts:
+            - name: ca-volume
+              mountPath: /custom-ca/root-ca.crt
+              subPath: root-ca.crt
+              readOnly: true
+            - name: ca-bundle
+              mountPath: /ca-bundle
+        {{- end }}
+        {{- if $patchSsoButton }}
+        - name: patch-sso-button
+          image: "{{ .Values.vaultwarden.image.repository }}:{{ .Values.vaultwarden.image.tag }}"
+          imagePullPolicy: {{ .Values.vaultwarden.image.pullPolicy }}
+          env:
+            - name: SSO_BUTTON_TEXT
+              value: {{ .Values.generateAuthentikOAuthSecrets.ssoButtonText | quote }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              cp -r /web-vault/locales/. /patched-locales/
+              find /patched-locales -type f \( -name '*.gz' -o -name '*.br' \) -delete
+              for f in /patched-locales/*/messages.json; do
+                [ -f "$f" ] || continue
+                awk '
+                BEGIN {
+                  val = ENVIRON["SSO_BUTTON_TEXT"]
+                  gsub(/\\/, "\\\\", val)
+                  gsub(/"/, "\\\"", val)
+                  target = 0
+                }
+                {
+                  rest = $0
+                  out = ""
+                  while (rest != "") {
+                    if (target == 0) {
+                      if (match(rest, /"(enterpriseSingleSignOn|useSingleSignOn|logInSso)"[ \t]*:/)) {
+                        out = out substr(rest, 1, RSTART + RLENGTH - 1)
+                        rest = substr(rest, RSTART + RLENGTH)
+                        target = 1
+                      } else {
+                        out = out rest
+                        rest = ""
+                      }
+                    } else {
+                      mstart = match(rest, /"message"[ \t]*:[ \t]*"([^"\\]|\\.)*"/) ? RSTART : 0
+                      mlen = mstart ? RLENGTH : 0
+                      bstart = match(rest, /\}/) ? RSTART : 0
+                      if (mstart > 0 && (bstart == 0 || mstart < bstart)) {
+                        prefix = substr(rest, 1, mstart - 1)
+                        matched = substr(rest, mstart, mlen)
+                        rest = substr(rest, mstart + mlen)
+                        match(matched, /"message"[ \t]*:[ \t]*"/)
+                        head = substr(matched, 1, RSTART + RLENGTH - 1)
+                        out = out prefix head val "\""
+                        target = 0
+                      } else if (bstart > 0) {
+                        out = out substr(rest, 1, bstart)
+                        rest = substr(rest, bstart + 1)
+                        target = 0
+                      } else {
+                        out = out rest
+                        rest = ""
+                      }
+                    }
+                  }
+                  print out
+                }' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+              done
+          volumeMounts:
+            - name: patched-locales
+              mountPath: /patched-locales
+        {{- end }}
+      {{- end }}
+      containers:
+        - name: {{ include "vaultwarden.appName" . }}
+          image: "{{ .Values.vaultwarden.image.repository }}:{{ .Values.vaultwarden.image.tag }}"
+          imagePullPolicy: {{ .Values.vaultwarden.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ include "vaultwarden.http.port" . }}
+              protocol: TCP
+          {{- if or .Values.selfSingedRootCA.enabled .Values.vaultwarden.extraEnv }}
+          env:
+            {{- if .Values.selfSingedRootCA.enabled }}
+            - name: SSL_CERT_FILE
+              value: /etc/ssl/custom-certs/ca-certificates.crt
+            {{- end }}
+            {{- with .Values.vaultwarden.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- end }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "vaultwarden.appName" . }}-base-config
+            {{- if .Values.vaultwarden.adminPanel.enabled }}
+            - secretRef:
+                name: {{ include "vaultwarden.appName" . }}-admin
+            {{- end }}
+            {{- if .Values.generateAuthentikOAuthSecrets.enabled }}
+            - secretRef:
+                name: {{ include "vaultwarden.appName" . }}-oauth
+            {{- end }}
+            {{- if .Values.emailCredentials.enabled }}
+            - secretRef:
+                name: {{ include "vaultwarden.appName" . }}-email-account
+            {{- end }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            {{- if .Values.selfSingedRootCA.enabled }}
+            - name: ca-bundle
+              mountPath: /etc/ssl/custom-certs
+              readOnly: true
+            {{- end }}
+            {{- if $patchSsoButton }}
+            - name: patched-locales
+              mountPath: /web-vault/locales
+              readOnly: true
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          startupProbe:
+            httpGet:
+              path: /alive
+              port: {{ include "vaultwarden.http.port" . }}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 24
+          readinessProbe:
+            httpGet:
+              path: /alive
+              port: {{ include "vaultwarden.http.port" . }}
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /alive
+              port: {{ include "vaultwarden.http.port" . }}
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+      volumes:
+        - name: data
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "vaultwarden.appName" . }}-data
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- if .Values.selfSingedRootCA.enabled }}
+        - name: ca-volume
+          secret:
+            secretName: self-signed-root-ca
+        - name: ca-bundle
+          emptyDir: {}
+        {{- end }}
+        {{- if $patchSsoButton }}
+        - name: patched-locales
+          emptyDir: {}
+        {{- end }}
