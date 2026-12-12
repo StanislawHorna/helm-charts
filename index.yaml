@@ -1639,6 +1639,17 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/vault-integration-0.0.1/vault-integration-0.0.1.tgz
     version: 0.0.1
+  vaultwarden:
+  - apiVersion: v2
+    appVersion: 1.37.5
+    created: "2026-12-12T22:47:07.853698858Z"
+    description: A Helm chart for Vaultwarden
+    digest: 9a33193508cddb8231f4d10dd7443b3fd7d940acf3938433deed5acf3913b06e
+    name: vaultwarden
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/vaultwarden-0.0.1/vaultwarden-0.0.1.tgz
+    version: 0.0.1
   vikunja:
   - apiVersion: v2
     appVersion: 2.6.0
@@ -1650,4 +1661,4 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/vikunja-0.0.1/vikunja-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-11T15:43:42.410205283Z"
+generated: "2026-12-12T22:47:07.853850869Z"
