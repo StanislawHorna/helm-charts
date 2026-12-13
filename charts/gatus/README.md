@@ -11,6 +11,7 @@ A Helm chart for deploying Gatus, an automated service health dashboard and moni
 - **Root CA Trust Injection**: Automatically retrieve and mount custom self-signed Root CA certificates from HashiCorp Vault via External Secrets Operator to validate private Git repositories and internal endpoints.
 - **Persistent Storage**: PersistentVolumeClaim backed SQLite database storage for status check history and retention.
 - **Prometheus Metrics**: Built-in CoreOS `ServiceMonitor` for automated scraping of Gatus metrics.
+- **Slack Alerting**: Optional Slack webhook alerting backed by HashiCorp Vault via External Secrets Operator (`SLACK_WEBHOOK_URL`), supporting `default-alert` thresholds and per-group `overrides`.
 
 ## Getting Started
 
@@ -19,7 +20,7 @@ A Helm chart for deploying Gatus, an automated service health dashboard and moni
 - A Kubernetes cluster (v1.24+)
 - Helm 3.x installed
 - [Gateway API](https://gateway-api.sigs.k8s.io/) CRDs and Traefik (or another compatible Gateway provider) installed
-- [External Secrets Operator](https://external-secrets.io/) and access to a HashiCorp Vault instance (if `selfSingedRootCA.enabled` is `true`)
+- [External Secrets Operator](https://external-secrets.io/) and access to a HashiCorp Vault instance (if `selfSingedRootCA.enabled` or `alerting.slack.enabled` is `true`)
 - [Prometheus Operator](https://prometheus-operator.dev/) installed (for `ServiceMonitor` metrics scraping)
 
 ### Installation
@@ -77,3 +78,17 @@ The following table highlights the core configuration parameters.
 | `resources.requests.memory` | Memory request for the Gatus pod | `256Mi` |
 | `resources.limits.cpu` | CPU limit for the Gatus pod | `500m` |
 | `resources.limits.memory` | Memory limit for the Gatus pod | `512Mi` |
+| `alerting.slack.enabled` | Enable Slack alerting provider and ExternalSecret webhook sync | `false` |
+| `alerting.slack.ClusterSecretStoreName` | Name of the ClusterSecretStore for Slack webhook | `hcp-vault-secret-store` |
+| `alerting.slack.kvName` | Vault KV path for Slack webhook | `keyvault/gatus/slack` |
+| `alerting.slack.webhookProperty` | Secret property containing the Slack webhook URL | `webhook_url` |
+| `alerting.slack.title` | Optional custom title for Slack notifications | `""` |
+| `alerting.slack.defaultAlert.enabled` | Enable default Slack alert settings | `true` |
+| `alerting.slack.defaultAlert.failureThreshold` | Consecutive failures before triggering an alert | `3` |
+| `alerting.slack.defaultAlert.successThreshold` | Consecutive successes before resolving an alert | `2` |
+| `alerting.slack.defaultAlert.sendOnResolved` | Send notification when an alert is resolved | `true` |
+| `alerting.slack.defaultAlert.minimumReminderInterval` | Optional minimum interval between reminder alerts (e.g. `1h`) | `""` |
+| `alerting.slack.defaultAlert.description` | Optional default description for Slack alerts | `""` |
+| `alerting.slack.overrides` | Optional list of per-group Slack provider overrides | `[]` |
+
+> **Note:** Setting `alerting.slack.enabled` and `defaultAlert` configures the global Slack provider in Gatus, but each endpoint (defined in `values.yaml` or in your `endpointsSync` Git repository) must still explicitly declare `alerts: [{ type: slack }]` to send notifications.

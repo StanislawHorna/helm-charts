@@ -11,6 +11,8 @@ spec:
       {{ include "gatus.deployment.labels" . | nindent 6 }}
   template:
     metadata:
+      annotations:
+        checksum/base-config: {{ include (print $.Template.BasePath "/cm-base.yaml") . | sha256sum }}
       labels:
         {{ include "gatus.deployment.labels" . | nindent 8 }}
     spec:
@@ -44,6 +46,11 @@ spec:
               value: "/custom-config"
             - name: SSL_CERT_DIR
               value: "/etc/ssl/certs"
+          {{- if .Values.alerting.slack.enabled }}
+          envFrom:
+            - secretRef:
+                name: {{ include "gatus.appName" . }}-slack-alerting
+          {{- end }}
           volumeMounts:
             - name: base-config-volume
               mountPath: /custom-config/base

@@ -8,3 +8,28 @@ data:
       path: /data/gatus.db
       type: sqlite
     metrics: true
+    {{- if .Values.alerting.slack.enabled }}
+    alerting:
+      slack:
+        webhook-url: "${SLACK_WEBHOOK_URL}"
+        {{- if .Values.alerting.slack.title }}
+        title: {{ .Values.alerting.slack.title | quote }}
+        {{- end }}
+        {{- with .Values.alerting.slack.defaultAlert }}
+        default-alert:
+          enabled: {{ .enabled }}
+          failure-threshold: {{ .failureThreshold }}
+          success-threshold: {{ .successThreshold }}
+          send-on-resolved: {{ .sendOnResolved }}
+          {{- if .minimumReminderInterval }}
+          minimum-reminder-interval: {{ .minimumReminderInterval | quote }}
+          {{- end }}
+          {{- if .description }}
+          description: {{ .description | quote }}
+          {{- end }}
+        {{- end }}
+        {{- with .Values.alerting.slack.overrides }}
+        overrides:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+    {{- end }}

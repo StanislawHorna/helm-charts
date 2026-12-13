@@ -46,3 +46,19 @@ selfSingedRootCA:
   ClusterSecretStoreName: "hcp-vault-secret-store"
   kvName: "keyvault/self-signed-root-ca"
   certificateProperty: "certificate"
+
+alerting:
+  slack:
+    enabled: false
+    ClusterSecretStoreName: "hcp-vault-secret-store"
+    kvName: "keyvault/gatus/slack"
+    webhookProperty: "webhook_url"
+    title: ""
+    defaultAlert:
+      enabled: true
+      failureThreshold: 3
+      successThreshold: 2
+      sendOnResolved: true
+      minimumReminderInterval: ""
+      description: ""
+    overrides: []
