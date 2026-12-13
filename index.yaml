@@ -346,6 +346,17 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/gatus-0.0.1/gatus-0.0.1.tgz
     version: 0.0.1
+  homepage:
+  - apiVersion: v2
+    appVersion: v2.10.0
+    created: "2026-12-13T21:23:42.866455629Z"
+    description: A Helm chart for Homepage (gethomepage.dev) service dashboard
+    digest: 05ca61ced2d760160818a7cb7016e53436ed01c0a14de2e794270fa5e46a92ba
+    name: homepage
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/homepage-0.0.1/homepage-0.0.1.tgz
+    version: 0.0.1
   immich:
   - apiVersion: v2
     appVersion: 3.1.0
@@ -1681,4 +1692,4 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/vikunja-0.0.1/vikunja-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-13T19:11:35.765196661Z"
+generated: "2026-12-13T21:23:42.866696753Z"
