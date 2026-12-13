@@ -318,6 +318,16 @@ entries:
   gatus:
   - apiVersion: v2
     appVersion: v5.36.0
+    created: "2026-12-13T19:11:35.765031353Z"
+    description: A Helm chart for Gatus automated service health dashboard
+    digest: 68fa7d1b95c26f3c2a6194e19ca01a7076d4118175389ddedb2ca4a0d8018382
+    name: gatus
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/gatus-0.0.3/gatus-0.0.3.tgz
+    version: 0.0.3
+  - apiVersion: v2
+    appVersion: v5.36.0
     created: "2026-12-13T18:57:36.851821451Z"
     description: A Helm chart for Gatus automated service health dashboard
     digest: b85b28853a8f1315f69f99a16816400d8f452d4a8122aca49ef08fd09404690e
@@ -1671,4 +1681,4 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/vikunja-0.0.1/vikunja-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-13T18:57:36.851952739Z"
+generated: "2026-12-13T19:11:35.765196661Z"
