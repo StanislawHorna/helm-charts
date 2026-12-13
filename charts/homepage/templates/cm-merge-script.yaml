@@ -1,0 +1,48 @@
+{{- if .Values.configSync.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "homepage.appName" . }}-merge-script
+  namespace: {{ .Release.Namespace }}
+data:
+  merge.sh: |
+    #!/bin/sh
+    set -eu
+
+    SRC="/tmp/git/repo"
+    DST="/app/config"
+
+    mkdir -p "$DST"
+
+    for f in settings.yaml widgets.yaml kubernetes.yaml docker.yaml proxmox.yaml custom.css custom.js; do
+      if [ -f "$SRC/$f" ]; then
+        cp "$SRC/$f" "$DST/$f"
+      fi
+    done
+
+    for kind in services bookmarks; do
+      if [ -d "$SRC/$kind" ]; then
+        files="$(find "$SRC/$kind" -maxdepth 2 -type f \( -name '*.yaml' -o -name '*.yml' \) | sort)"
+        if [ -n "$files" ]; then
+          # shellcheck disable=SC2086
+          yq eval-all '. as $item ireduce ([]; . + $item)' $files > "$DST/$kind.yaml"
+        else
+          echo "[]" > "$DST/$kind.yaml"
+        fi
+      elif [ -f "$SRC/$kind.yaml" ]; then
+        cp "$SRC/$kind.yaml" "$DST/$kind.yaml"
+      else
+        echo "[]" > "$DST/$kind.yaml"
+      fi
+    done
+
+    if [ -d "$SRC/images" ]; then
+      mkdir -p /app/public/images
+      cp -r "$SRC/images/." /app/public/images/
+    fi
+
+    if [ -d "$SRC/icons" ]; then
+      mkdir -p /app/public/icons
+      cp -r "$SRC/icons/." /app/public/icons/
+    fi
+{{- end }}

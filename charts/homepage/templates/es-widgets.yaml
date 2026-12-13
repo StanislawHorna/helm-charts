@@ -1,0 +1,32 @@
+{{- range .Values.widgetSecrets }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ include "homepage.appName" $ }}-widget-{{ .name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  refreshInterval: "1h"
+  secretStoreRef:
+    name: {{ .ClusterSecretStoreName }}
+    kind: ClusterSecretStore
+  target:
+    name: {{ include "homepage.appName" $ }}-widget-{{ .name }}
+  {{- if .data }}
+  {{- $kvName := .kvName }}
+  data:
+    {{- range .data }}
+    - secretKey: {{ .secretKey }}
+      remoteRef:
+        key: {{ $kvName | quote }}
+        property: {{ .property | quote }}
+    {{- end }}
+  {{- else }}
+  dataFrom:
+    - extract:
+        key: {{ .kvName | quote }}
+        conversionStrategy: Default
+        decodingStrategy: None
+        metadataPolicy: None
+  {{- end }}
+{{- end }}
