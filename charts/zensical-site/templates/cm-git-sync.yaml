@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "zensical-site.appName" . }}-git-sync
+  namespace: {{ .Release.Namespace }}
+data:
+  GIT_SYNC_REPO: {{ .Values.gitSync.gitRepo | quote }}
+  GIT_SYNC_BRANCH: {{ .Values.gitSync.gitBranch | quote }}
+  GIT_SYNC_ROOT: "/tmp/git"
+  GIT_SYNC_DEST: "repo"
+  GIT_SYNC_DEPTH: "1"
+  {{- if .Values.selfSingedRootCA.enabled }}
+  GIT_SSL_CAINFO: "/etc/custom-ca/root-ca.crt"
+  {{- end }}

@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "zensical-site.appName" . }}-nginx
+  namespace: {{ .Release.Namespace }}
+data:
+  default.conf: |
+    server {
+      listen {{ include "zensical-site.http.port" . }};
+      server_name _;
+      root /usr/share/nginx/html;
+      index index.html;
+
+      # Behind Traefik (TLS termination): keep redirects relative so they don't point to http://<pod>:8080
+      absolute_redirect off;
+
+      gzip on;
+      gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+      location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+      }
+
+      location ~* \.(css|js|svg|png|jpg|jpeg|gif|ico|webp|woff2?)$ {
+        expires 7d;
+        add_header Cache-Control "public";
+        try_files $uri =404;
+      }
+
+      location / {
+        try_files $uri $uri/ $uri.html =404;
+      }
+
+      error_page 404 /404.html;
+    }

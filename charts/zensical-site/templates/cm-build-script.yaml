@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "zensical-site.appName" . }}-build-script
+  namespace: {{ .Release.Namespace }}
+data:
+  build.sh: |
+    #!/bin/sh
+    set -eu
+
+    SRC="${SRC:-/tmp/git/repo}"
+    WORK="${WORK:-/work}"
+    OUT="${OUT:-/site}"
+
+    echo "==> Copying sources from $SRC to $WORK"
+    mkdir -p "$WORK" "$OUT"
+    cp -a "$SRC/." "$WORK/"
+    cd "$WORK"
+
+    if [ -n "${SITE_URL:-}" ]; then
+      echo "==> Setting site_url to $SITE_URL"
+      sed -i.bak "s|^site_url = .*|site_url = \"${SITE_URL}\"|" zensical.toml
+      rm -f zensical.toml.bak
+    fi
+
+    echo "==> Installing dependencies (uv sync --frozen)"
+    uv sync --frozen --no-dev
+
+    echo "==> Building diagrams"
+    uv run --no-sync python scripts/build_diagrams.py --force
+
+    STRICT_FLAG=""
+    if [ "${ZENSICAL_STRICT:-true}" = "true" ]; then
+      STRICT_FLAG="--strict"
+    fi
+
+    echo "==> Building site (zensical build ${STRICT_FLAG} --clean)"
+    # shellcheck disable=SC2086
+    uv run --no-sync zensical build $STRICT_FLAG --clean
+
+    echo "==> Publishing site to $OUT"
+    cp -a site/. "$OUT/"
+    chmod -R a+rX "$OUT"
+    find "$WORK" -mindepth 1 -delete
+    echo "==> Done: $(find "$OUT" -type f | wc -l) files"

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "zensical-site.serviceName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "zensical-site.deployment.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: {{ include "zensical-site.http.port" . }}
+      targetPort: http
+      protocol: TCP
+  selector:
+    {{- include "zensical-site.deployment.labels" . | nindent 4 }}

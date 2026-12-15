@@ -1,0 +1,6 @@
+apiVersion: v2
+name: zensical-site
+description: A Helm chart that clones, builds (Zensical) and serves a static site with nginx
+type: application
+version: 0.0.1
+appVersion: "0.1.0"
