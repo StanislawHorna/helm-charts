@@ -1692,4 +1692,16 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/vikunja-0.0.1/vikunja-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-13T21:23:42.866696753Z"
+  zensical-site:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-15T20:15:13.583251525Z"
+    description: A Helm chart that clones, builds (Zensical) and serves a static site
+      with nginx
+    digest: c6915da5c6e7d9a699b67855088a7da878bb1394e6c14e634a84bd94c9606d3a
+    name: zensical-site
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/zensical-site-0.0.1/zensical-site-0.0.1.tgz
+    version: 0.0.1
+generated: "2026-12-15T20:15:13.583433299Z"
