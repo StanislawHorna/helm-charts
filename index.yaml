@@ -1543,6 +1543,16 @@ entries:
   synology-exporter:
   - apiVersion: v2
     appVersion: 3.5.5
+    created: "2026-12-19T11:14:40.928644749Z"
+    description: A Helm chart for the Synology exporter.
+    digest: 38b3c2b9923c1f28c9dddde0ee72d576bb111008052acf8a966cabcfc02e793a
+    name: synology-exporter
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/synology-exporter-0.0.3/synology-exporter-0.0.3.tgz
+    version: 0.0.3
+  - apiVersion: v2
+    appVersion: 3.5.5
     created: "2026-07-16T20:40:21.382200408Z"
     description: A Helm chart for the Synology exporter.
     digest: 03dade6bdeb2f6c1ba9db3ecbba2c152617d259083c83bd3b0ab77b80301fa38
@@ -1704,4 +1714,4 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/zensical-site-0.0.1/zensical-site-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-15T20:15:13.583433299Z"
+generated: "2026-12-19T11:14:40.928846615Z"
