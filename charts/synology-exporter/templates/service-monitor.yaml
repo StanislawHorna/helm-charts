@@ -14,7 +14,8 @@ spec:
   {{- range .Values.synologyDevices }}
   - port: metrics
     path: /snmp
-    interval: 15s
+    interval: {{ .interval | default "15s" }}
+    scrapeTimeout: {{ .scrapeTimeout | default "10s" }}
     params:
       module: [synology]
       auth: [{{ .name }}]
