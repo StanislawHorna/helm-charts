@@ -9,6 +9,11 @@ target: all,overrides-exporter
 server:
   log_level: {{ default "info" .Values.mimir.logLevel }}
   log_format: json
+  # WHAT: HTTP read/write timeouts and graceful shutdown window.
+  # WHY: Prevents premature disconnects for slow remote pushes/queries and allows in-flight requests to drain cleanly.
+  http_server_read_timeout: 60s
+  http_server_write_timeout: 60s
+  graceful_shutdown_timeout: 60s
   
 limits:
   # WHAT: Caps the number of samples per second the ingester will accept.
@@ -27,8 +32,16 @@ limits:
   max_query_parallelism: {{ include "lgtm-stack.Mimir.parallelism" . }}
   
   # WHAT: The time window during which Mimir will accept metrics with older timestamps than the most recently received one.
-  # WHY: 10m is standard to accommodate slight clock drifts or delays in Prometheus/Agent sending data.
-  out_of_order_time_window: 10m
+  # WHY: Accommodates Tailscale/network blips and k0s-prod restarts when standalone Alloy replays buffered WAL metrics.
+  out_of_order_time_window: {{ default "1h" .Values.mimir.outOfOrderTimeWindow }}
+
+  # WHAT: Maximum allowed future timestamp skew for incoming samples relative to wall clock.
+  # WHY: Explicitly tolerates slight clock drift on standalone hosts pushing via remote_write.
+  creation_grace_period: 10m
+
+  # WHAT: Maximum number of label names allowed on a single time series.
+  # WHY: Raised from default 40 to prevent 400 rejections on rich node/container/systemd metrics from standalone Alloy.
+  max_label_names_per_series: 60
   
   {{ if .Values.mimir.longTermStorage.enabled}}
   # WHAT: Instructs the Querier to check the local Ingester (RAM/Disk) for data up to retention specified in values.yaml + 24h.
@@ -63,6 +76,9 @@ blocks_storage:
   storage_prefix: blocks
   tsdb:
     dir: {{ include "lgtm-stack.Mimir.defaultLocalPath" . }}/ingester
+    # WHAT: Enables compression for TSDB Write-Ahead Log (WAL) segments.
+    # WHY: Reduces local disk usage and speeds up WAL replay after pod restarts.
+    wal_compression_enabled: true
     {{ if .Values.mimir.longTermStorage.enabled}}
     # WHAT: The time span of a single TSDB block before it is "cut", finalized, and shipped to S3.
     # WHY: Set to 1h to ensure a strict 1-hour Recovery Point Objective (RPO) in case of catastrophic pod failure.
@@ -71,6 +87,14 @@ blocks_storage:
     # WHAT: How long the finalized blocks stay on the local disk of the Ingester.
     # WHY: This acts as a massive local cache, making queries for recent data lightning fast because they don't require S3 network calls.
     retention_period: {{ include "lgtm-stack.add24h" (include "lgtm-stack.Mimir.hotStorage.retentionHours" .Values.mimir.longTermStorage.localCacheRetention) }}
+
+    # WHAT: Flushes and uploads active head blocks to S3 during graceful shutdown.
+    # WHY: Reduces data-loss window and speeds up recovery in single-node (replication_factor: 1) mode.
+    flush_blocks_on_shutdown: true
+
+    # WHAT: Timeout before closing an idle tenant TSDB.
+    # WHY: Default 13h is shorter than query_ingesters_within; disabling prevents premature closure and query gaps.
+    close_idle_tsdb_timeout: 0s
     {{ end }}
       
   # --- Caching Configuration (Memcached sidecar) ---
@@ -137,6 +161,25 @@ compactor:
   # WHY: It takes your custom 1h blocks, merges two into a 2h block, then four 2h blocks into an 8h block, etc. This optimizes S3 storage and long-term query speed.
   block_ranges: ["1h", "2h", "8h", "48h"]
   {{ end }}
+
+store_gateway:
+  sharding_ring:
+    # WHAT: Number of Store-Gateway instances that load each TSDB block from S3.
+    # WHY: Defaults to 3 in Mimir; must be 1 in single-binary mode so the ring does not expect missing peers.
+    replication_factor: 1
+    # WHAT: Minimum time to wait for the sharding ring to stabilize before syncing blocks on startup.
+    # WHY: Set to 0s in single-node mode to avoid an unnecessary 1m startup delay on every pod restart.
+    wait_stability_min_duration: 0s
+
+usage_stats:
+  # WHAT: Disables anonymous usage statistics reporting to Grafana Labs.
+  # WHY: Matches Loki analytics setting and avoids unnecessary outbound traffic.
+  enabled: false
+
+activity_tracker:
+  # WHAT: Path to persist active query tracking logs.
+  # WHY: Stores activity log on persistent /data volume instead of ephemeral container rootfs.
+  filepath: {{ include "lgtm-stack.Mimir.defaultLocalPath" . }}/metrics-activity.log
 
 {{- end -}}
 

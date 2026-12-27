@@ -88,6 +88,15 @@ mimir:
   image:
     tag: 2.17.1
   logLevel: info
+  rootUrl: https://mimir.example.com
+  gateway:
+    enabled: true
+    gatewayName: traefik-gateway
+    gatewayNamespace: traefik
+    allowHttp: false
+  outOfOrderTimeWindow: 1h
+  goMemLimit: ""
+  extraEnv: []
   persistence:
     enabled: true
     size: 50Gi

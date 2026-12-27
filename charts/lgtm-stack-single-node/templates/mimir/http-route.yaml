@@ -1,0 +1,62 @@
+{{- if .Values.mimir.gateway.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "lgtm-stack.name" . }}-mimir-http-route
+  namespace: {{ .Release.Namespace }}
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: {{ .Values.mimir.gateway.gatewayName }}
+      namespace: {{ .Values.mimir.gateway.gatewayNamespace }}
+      sectionName: web
+  hostnames:
+    - {{ .Values.mimir.rootUrl | replace "https://" "" | replace "http://" "" }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      {{- if .Values.mimir.gateway.allowHttp }}
+      backendRefs:
+        - group: ''
+          kind: Service
+          name: {{ include "lgtm-stack.componentSVC" . }}
+          port: 8080
+          weight: 1
+      {{- else }}
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            port: 443
+            statusCode: 301
+      {{- end }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "lgtm-stack.name" . }}-mimir-https-route
+  namespace: {{ .Release.Namespace }}
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: {{ .Values.mimir.gateway.gatewayName }}
+      namespace: {{ .Values.mimir.gateway.gatewayNamespace }}
+      sectionName: websecure
+  hostnames:
+    - {{ .Values.mimir.rootUrl | replace "https://" "" | replace "http://" "" }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - group: ''
+          kind: Service
+          name: {{ include "lgtm-stack.componentSVC" . }}
+          port: 8080
+          weight: 1
+{{- end }}

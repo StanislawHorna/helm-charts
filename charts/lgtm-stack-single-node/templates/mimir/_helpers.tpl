@@ -44,8 +44,27 @@ Helper to to calculate max_query_parallelism and memcached max_idle_connections 
 Usage: {{ include "lgtm-stack.Mimir.parallelism" . }} -> returns double
 */}}
 {{- define "lgtm-stack.Mimir.parallelism" -}}
-  {{- $cpu := .Values.mimir.resources.limits.cpu | default "2" | toString | trimSuffix "m" | int -}}
+  {{- $raw := .Values.mimir.resources.limits.cpu | default "2" | toString -}}
+  {{- $cpu := 2 -}}
+  {{- if hasSuffix "m" $raw -}}
+    {{- $cpu = max 1 (div (trimSuffix "m" $raw | atoi) 1000) -}}
+  {{- else -}}
+    {{- $cpu = max 1 ($raw | atoi) -}}
+  {{- end -}}
   {{- printf "%v" (mul $cpu 2) -}}
+{{- end -}}
+
+{{/*
+Helper to calculate GOMEMLIMIT for Mimir (explicit value or 85% of container memory limit).
+Usage: {{ include "lgtm-stack.Mimir.goMemLimit" . }} -> "1740MiB"
+*/}}
+{{- define "lgtm-stack.Mimir.goMemLimit" -}}
+  {{- if .Values.mimir.goMemLimit -}}
+    {{- .Values.mimir.goMemLimit -}}
+  {{- else if and .Values.mimir.resources .Values.mimir.resources.limits .Values.mimir.resources.limits.memory -}}
+    {{- $mb := include "lgtm-stack.toMegabytes" .Values.mimir.resources.limits.memory | atoi -}}
+    {{- printf "%dMiB" (div (mul $mb 85) 100) -}}
+  {{- end -}}
 {{- end -}}
 
 {{- define "lgtm-stack.Mimir.defaultLocalPath" -}}

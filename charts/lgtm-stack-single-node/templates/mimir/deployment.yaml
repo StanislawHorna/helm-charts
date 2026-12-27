@@ -7,14 +7,19 @@ metadata:
     app: {{ include "lgtm-stack.componentAppName" . }}
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: {{ include "lgtm-stack.componentAppName" . }}
   template:
     metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/mimir/configmap.yaml") . | sha256sum }}
       labels:
         app: {{ include "lgtm-stack.componentAppName" . }}
     spec:
+      terminationGracePeriodSeconds: 180
       volumes:
         - name: {{ include "lgtm-stack.componentAppName" . }}-config
           configMap:
@@ -30,9 +35,14 @@ spec:
           args:
             - "-config.file=etc/mimir/conf/config.yaml"
             - "-config.expand-env=true"
-          
-          {{- if .Values.mimir.longTermStorage.enabled }}
+
           env:
+            {{- $goMemLimit := include "lgtm-stack.Mimir.goMemLimit" . }}
+            {{- if $goMemLimit }}
+            - name: GOMEMLIMIT
+              value: {{ $goMemLimit | quote }}
+            {{- end }}
+            {{- if .Values.mimir.longTermStorage.enabled }}
             - name: S3_ACCESS_KEY
               valueFrom:
                 secretKeyRef:
@@ -43,7 +53,10 @@ spec:
                 secretKeyRef:
                   name: mimir-s3-creds
                   key: secret-key
-          {{- end }}
+            {{- end }}
+            {{- with .Values.mimir.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           resources:
             {{- toYaml .Values.mimir.resources | nindent 12 }}
 
@@ -59,11 +72,29 @@ spec:
             - name: {{ include "lgtm-stack.componentAppName" . }}-storage
               mountPath: {{ include "lgtm-stack.Mimir.defaultLocalPath" . }}
 
+          startupProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 6
+
           readinessProbe:
             httpGet:
               path: /ready
               port: 8080
             initialDelaySeconds: 15
             periodSeconds: 10
+            timeoutSeconds: 5
 
         {{- include "lgtm-stack.memcachedContainer" .Values.mimir.cacheResources | nindent 8 }}
