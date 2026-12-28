@@ -1705,6 +1705,21 @@ entries:
   vault-integration:
   - apiVersion: v2
     appVersion: 1.0.0
+    created: "2026-12-28T22:02:23.470036527Z"
+    dependencies:
+    - name: external-secrets
+      repository: https://charts.external-secrets.io
+      version: 2.1.0
+    description: HashiCorp Vault integration with k8s using cert manager and external
+      secrets.
+    digest: 5b10babaf3e963a4d949f9a3b37edfb024c9cc91d00314584f20b3a1a19ed54e
+    name: vault-integration
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/vault-integration-0.0.2/vault-integration-0.0.2.tgz
+    version: 0.0.2
+  - apiVersion: v2
+    appVersion: 1.0.0
     created: "2026-03-20T18:43:58.63982895Z"
     dependencies:
     - name: external-secrets
@@ -1752,4 +1767,4 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/zensical-site-0.0.1/zensical-site-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-27T21:48:35.296897288Z"
+generated: "2026-12-28T22:02:23.470207258Z"
