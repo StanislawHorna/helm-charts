@@ -57,8 +57,18 @@ The following table highlights the core configuration parameters for connecting 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
 | `vaultAccess.server` | The URL of the Vault server | `http://<vault-ip-address>:8200` |
+| `vaultAccess.caBundle` | Optional base64-encoded PEM Root CA bundle for HTTPS Vault/OpenBao | `""` |
+| `vaultAccess.tokenReviewer.enabled` | Create ServiceAccount, `system:auth-delegator` ClusterRoleBinding, and token Secret for external OpenBao/Vault `TokenReview` | `false` |
+| `vaultAccess.tokenReviewer.serviceAccountName` | Name of the token reviewer ServiceAccount and ClusterRoleBinding | `openbao-token-reviewer` |
+| `vaultAccess.tokenReviewer.secretName` | Name of the `kubernetes.io/service-account-token` Secret | `openbao-token-reviewer-token` |
 | `vaultAccess.auth.appRole.enabled` | Enable AppRole authentication | `true` |
 | `vaultAccess.auth.appRole.roleId` | The RoleID for the Vault AppRole | `<to-be-replaced>` |
+| `vaultAccess.auth.kubernetes.enabled` | Enable Kubernetes JWT authentication (used when `appRole.enabled` is `false`) | `false` |
+| `vaultAccess.auth.kubernetes.mountPath` | Vault/OpenBao Kubernetes auth mount path | `kubernetes` |
+| `vaultAccess.auth.kubernetes.externalSecrets.role` | Vault/OpenBao role name for External Secrets Operator | `external-secrets` |
+| `vaultAccess.auth.kubernetes.externalSecrets.serviceAccountRef.name` | ServiceAccount name for ESO projected tokens | `external-secrets` |
+| `vaultAccess.auth.kubernetes.certManager.role` | Vault/OpenBao role name for cert-manager | `cert-manager` |
+| `vaultAccess.auth.kubernetes.certManager.serviceAccountRef.name` | ServiceAccount name for cert-manager projected tokens | `cert-manager` |
 | `SecretStore` | List of ClusterSecretStore configurations for KV engines | See `values.yaml` |
 | `certManager.clusterIssuer.name` | Name of the Vault-backed ClusterIssuer | `vault-issuer` |
 | `certManager.clusterIssuer.path` | The path to the PKI sign endpoint in Vault | `pki/sign/<domain>` |

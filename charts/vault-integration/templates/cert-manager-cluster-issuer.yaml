@@ -5,6 +5,9 @@ metadata:
 spec:
   vault:
     server: {{ .Values.vaultAccess.server }}
+    {{- if .Values.vaultAccess.caBundle }}
+    caBundle: {{ .Values.vaultAccess.caBundle | quote }}
+    {{- end }}
     path: {{ .Values.certManager.clusterIssuer.path }}
     auth:
 {{- if .Values.vaultAccess.auth.appRole.enabled }}
@@ -14,4 +17,14 @@ spec:
         secretRef:
           name: {{ .Values.vaultAccess.auth.appRole.secretRef.name }}
           key: {{ .Values.vaultAccess.auth.appRole.secretRef.key }}
+{{- else if .Values.vaultAccess.auth.kubernetes.enabled }}
+      kubernetes:
+        mountPath: /v1/auth/{{ .Values.vaultAccess.auth.kubernetes.mountPath | trimPrefix "/v1/auth/" }}
+        role: {{ .Values.vaultAccess.auth.kubernetes.certManager.role }}
+        serviceAccountRef:
+          name: {{ .Values.vaultAccess.auth.kubernetes.certManager.serviceAccountRef.name }}
+          {{- with .Values.vaultAccess.auth.kubernetes.certManager.serviceAccountRef.audiences }}
+          audiences:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
 {{- end }}

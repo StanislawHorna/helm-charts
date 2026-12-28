@@ -30,6 +30,11 @@ external-secrets:
 
 vaultAccess:
   server: "http://<vault-ip-address>:8200"
+  caBundle: ""
+  tokenReviewer:
+    enabled: false
+    serviceAccountName: "openbao-token-reviewer"
+    secretName: "openbao-token-reviewer-token"
   auth:
     appRole:
       enabled: true
@@ -38,6 +43,19 @@ vaultAccess:
       secretRef:
         name: vault-approle-secret
         key: secret-id
+    kubernetes:
+      enabled: false
+      mountPath: kubernetes
+      externalSecrets:
+        role: external-secrets
+        serviceAccountRef:
+          name: external-secrets
+          audiences: []
+      certManager:
+        role: cert-manager
+        serviceAccountRef:
+          name: cert-manager
+          audiences: []
 
 SecretStore:
   - name: hcp-vault-secret-store
