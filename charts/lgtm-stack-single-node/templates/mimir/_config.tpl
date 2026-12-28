@@ -12,7 +12,7 @@ server:
   # WHAT: HTTP read/write timeouts and graceful shutdown window.
   # WHY: Prevents premature disconnects for slow remote pushes/queries and allows in-flight requests to drain cleanly.
   http_server_read_timeout: 60s
-  http_server_write_timeout: 60s
+  http_server_write_timeout: 3m
   graceful_shutdown_timeout: 60s
   
 limits:
