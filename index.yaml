@@ -3,6 +3,16 @@ entries:
   actual-budget:
   - apiVersion: v2
     appVersion: 26.12.0
+    created: "2026-12-28T22:58:32.558830259Z"
+    description: A Helm chart for Actual Budget
+    digest: 49aa39ad50973454a3d3b098617a8fc3d0a2cc84152cd6ad483e6fed46f7d643
+    name: actual-budget
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/actual-budget-0.0.2/actual-budget-0.0.2.tgz
+    version: 0.0.2
+  - apiVersion: v2
+    appVersion: 26.12.0
     created: "2026-12-11T15:43:42.410067275Z"
     description: A Helm chart for Actual Budget
     digest: cf2667bd186951f84cff0d089faf311b542f943bcdd75b8278bb87d92cc5e1a6
@@ -12,6 +22,16 @@ entries:
     - https://github.com/StanislawHorna/helm-charts/releases/download/actual-budget-0.0.1/actual-budget-0.0.1.tgz
     version: 0.0.1
   argo-cd:
+  - apiVersion: v2
+    appVersion: v2.10.0
+    created: "2026-12-28T22:58:32.804666513Z"
+    description: Minimal custom Helm chart for Argo CD
+    digest: bd4f2de63c041b0c73a164b31fa0d2859a6ce27b21c30b24e8ac638f82dfcbd1
+    name: argo-cd
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/argo-cd-0.0.3/argo-cd-0.0.3.tgz
+    version: 0.0.3
   - apiVersion: v2
     appVersion: v2.10.0
     created: "2026-08-15T09:11:53.93193628Z"
@@ -33,6 +53,16 @@ entries:
     - https://github.com/StanislawHorna/helm-charts/releases/download/argo-cd-0.0.1/argo-cd-0.0.1.tgz
     version: 0.0.1
   authentik:
+  - apiVersion: v2
+    appVersion: 2.7.5
+    created: "2026-12-28T22:58:32.988001402Z"
+    description: Authentik deployment for Kubernetes
+    digest: beebbfb6c57a2961baa5175cbbd2cdcb85107e5423e95901715fb2e2adfa7b36
+    name: authentik
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/authentik-0.0.10/authentik-0.0.10.tgz
+    version: 0.0.10
   - apiVersion: v2
     appVersion: 2.7.5
     created: "2026-12-07T08:32:42.507625535Z"
@@ -145,6 +175,16 @@ entries:
     - https://github.com/StanislawHorna/helm-charts/releases/download/external-metrics-scrape-0.0.2/external-metrics-scrape-0.0.2.tgz
     version: 0.0.2
   forgejo:
+  - apiVersion: v2
+    appVersion: 15.0.5
+    created: "2026-12-28T22:58:33.160711454Z"
+    description: Forgejo deployment for Kubernetes
+    digest: ae3a01c38ae9d998377e287598e2ae1fea17e2123e54c859dd5089643e074406
+    name: forgejo
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/forgejo-0.2.17/forgejo-0.2.17.tgz
+    version: 0.2.17
   - apiVersion: v2
     appVersion: 15.0.5
     created: "2026-09-22T15:04:49.054768604Z"
@@ -360,6 +400,17 @@ entries:
   immich:
   - apiVersion: v2
     appVersion: 3.1.0
+    created: "2026-12-28T22:58:33.339792397Z"
+    description: Immich deployment for Kubernetes, that supports NFS mapping for photos
+      external library.
+    digest: c25bca72e7fd1aa02396f40da3c00a637db8dce4b14f1d26698cd399e40ea464
+    name: immich
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/immich-0.0.3/immich-0.0.3.tgz
+    version: 0.0.3
+  - apiVersion: v2
+    appVersion: 3.1.0
     created: "2026-12-05T20:22:16.88353111Z"
     description: Immich deployment for Kubernetes, that supports NFS mapping for photos
       external library.
@@ -381,6 +432,34 @@ entries:
     - https://github.com/StanislawHorna/helm-charts/releases/download/immich-0.0.1/immich-0.0.1.tgz
     version: 0.0.1
   lgtm-stack-single-node:
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-28T22:58:33.540911812Z"
+    dependencies:
+    - condition: crds.enabled
+      name: crds
+      repository: ""
+      version: 0.0.0
+    - condition: kubeStateMetrics.enabled
+      name: kube-state-metrics
+      repository: https://prometheus-community.github.io/helm-charts
+      version: 7.2.0
+    - condition: nodeExporter.enabled
+      name: prometheus-node-exporter
+      repository: https://prometheus-community.github.io/helm-charts
+      version: 4.52.0
+    - condition: alloy.enabled
+      name: alloy
+      repository: https://grafana.github.io/helm-charts
+      version: 1.2.1
+    description: A Helm chart for the LGTM stack (Loki, Grafana, Tempo, Mimir, Alloy)
+      for a single node cluster.
+    digest: 3dad1aa63e4aa17a5ff31ddcbbba9b1c6b644a9bd506ea88ab7b4e0588e0b7c8
+    name: lgtm-stack-single-node
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/lgtm-stack-single-node-0.5.2/lgtm-stack-single-node-0.5.2.tgz
+    version: 0.5.2
   - apiVersion: v2
     appVersion: 1.0.0
     created: "2026-12-27T21:48:35.296587545Z"
@@ -1280,6 +1359,16 @@ entries:
   netbox:
   - apiVersion: v2
     appVersion: 5.0.2
+    created: "2026-12-28T22:58:33.724971597Z"
+    description: A Helm chart for the Netbox application.
+    digest: bdc62d4341d65a28b39a7d4afead11ff2f322feb4df15098d27c8f6d4d956e6b
+    name: netbox
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/netbox-0.0.5/netbox-0.0.5.tgz
+    version: 0.0.5
+  - apiVersion: v2
+    appVersion: 5.0.2
     created: "2026-12-05T23:15:51.25054359Z"
     description: A Helm chart for the Netbox application.
     digest: 19d7a7e28a25eb34f5bb6411b4dafa0e24d3a46cd8ad1a26fbe3095dcf535fcc
@@ -1342,6 +1431,16 @@ entries:
   outline:
   - apiVersion: v2
     appVersion: 1.9.2
+    created: "2026-12-28T22:58:33.888054466Z"
+    description: A Helm chart for the Outline wiki application.
+    digest: e041c2dc905ac55439ea00e6343570ff609b70de873197b99ed680f4362e63c1
+    name: outline
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/outline-0.0.6/outline-0.0.6.tgz
+    version: 0.0.6
+  - apiVersion: v2
+    appVersion: 1.9.2
     created: "2026-08-17T22:19:07.424565192Z"
     description: A Helm chart for the Outline wiki application.
     digest: 9197ea1aa1d4e7e3783880607c7343110c392a93fd008328c8e18f3854bde8b3
@@ -1402,6 +1501,16 @@ entries:
     - https://github.com/StanislawHorna/helm-charts/releases/download/pve-exporter-0.0.2/pve-exporter-0.0.2.tgz
     version: 0.0.2
   rust-fs:
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-28T22:58:34.105172722Z"
+    description: A Helm chart for the rust-FS application.
+    digest: a1e1bbc92c83def521750525e0213909a5366229db76d1dc47a508bdbfa0c38c
+    name: rust-fs
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/rust-fs-0.3.9/rust-fs-0.3.9.tgz
+    version: 0.3.9
   - apiVersion: v2
     appVersion: 1.0.0
     created: "2026-09-13T16:49:30.285412749Z"
@@ -1641,6 +1750,15 @@ entries:
   trek:
   - apiVersion: v2
     appVersion: 3.4.1
+    created: "2026-12-28T22:58:34.273528091Z"
+    description: A Helm chart for the trek application.
+    digest: 0819f4f1d182e742791399bb63a56486dfc752d529ad49af7ce3a7159bc9cb55
+    name: trek
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/trek-0.0.8/trek-0.0.8.tgz
+    version: 0.0.8
+  - apiVersion: v2
+    appVersion: 3.4.1
     created: "2026-08-25T19:54:41.745635201Z"
     description: A Helm chart for the trek application.
     digest: 34271d6f303d73004647b7919da8ea8595f48a7d4a2f59c4839436fdbeaf40ae
@@ -1736,6 +1854,16 @@ entries:
   vaultwarden:
   - apiVersion: v2
     appVersion: 1.37.5
+    created: "2026-12-28T22:58:34.471193426Z"
+    description: A Helm chart for Vaultwarden
+    digest: 378b4232ccd8dc852b6de074770ecfab42c459b9ad54374a3e3857b2a794a01a
+    name: vaultwarden
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/vaultwarden-0.0.2/vaultwarden-0.0.2.tgz
+    version: 0.0.2
+  - apiVersion: v2
+    appVersion: 1.37.5
     created: "2026-12-12T22:47:07.853698858Z"
     description: A Helm chart for Vaultwarden
     digest: 9a33193508cddb8231f4d10dd7443b3fd7d940acf3938433deed5acf3913b06e
@@ -1745,6 +1873,16 @@ entries:
     - https://github.com/StanislawHorna/helm-charts/releases/download/vaultwarden-0.0.1/vaultwarden-0.0.1.tgz
     version: 0.0.1
   vikunja:
+  - apiVersion: v2
+    appVersion: 2.6.0
+    created: "2026-12-28T22:58:34.652613177Z"
+    description: A Helm chart for Vikunja
+    digest: 809121ab3fa700be36bffe67436fb4e2158fbe82a8adc1ad2fda27b992490346
+    name: vikunja
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/vikunja-0.0.2/vikunja-0.0.2.tgz
+    version: 0.0.2
   - apiVersion: v2
     appVersion: 2.6.0
     created: "2026-09-13T14:01:11.753938094Z"
@@ -1767,4 +1905,4 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/zensical-site-0.0.1/zensical-site-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-28T22:02:23.470207258Z"
+generated: "2026-12-28T22:58:34.652943369Z"
