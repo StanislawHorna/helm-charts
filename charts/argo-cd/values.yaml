@@ -112,7 +112,6 @@ oidc:
     - openid
     - profile
     - email
-    - groups
   externalSecret:
     clusterSecretStoreName: "kv-infrastructure"
     kvName: "kanidm/apps/idm.example.com/argocd-oauth"
@@ -120,8 +119,9 @@ oidc:
     clientSecretProperty: "client_secret"
   rbac:
     defaultPolicy: ""
-    adminGroup: "argocd-admin@idm.example.com"
-    userGroup: "argocd-user@idm.example.com"
+    scopes: "[argocd_groups]"
+    adminGroup: "argocd-admin"
+    userGroup: "argocd-user"
 
 bootstrap:
   enabled: true

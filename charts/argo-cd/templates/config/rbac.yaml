@@ -9,7 +9,7 @@ metadata:
 data:
   # Default role for authenticated users who aren't explicitly mapped
   policy.default: {{ .Values.oidc.rbac.defaultPolicy | quote }}
-  scopes: '[groups]'
+  scopes: {{ .Values.oidc.rbac.scopes | quote }}
 
   # Policy CSV mapping IdP groups to Argo CD roles
   policy.csv: |
