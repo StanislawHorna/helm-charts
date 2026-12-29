@@ -7,12 +7,15 @@ metadata:
     app.kubernetes.io/name: argocd-cm
 data:
   url: https://{{ .Values.gateway.hostname }}
+  {{- if .Values.oidc.enabled }}
   oidc.config: |
-    name: "Authentik"
-    issuer: {{ include "argocd.authentikIssuer" . }}
-    clientID: $oidc.clientID
-    clientSecret: $oidc.clientSecret
-    requestedScopes: ["openid", "profile", "email", "entitlements", "groups"]
+    name: {{ .Values.oidc.name | quote }}
+    issuer: {{ .Values.oidc.issuer }}
+    clientID: $argocd-oidc-secret:clientID
+    clientSecret: $argocd-oidc-secret:clientSecret
+    requestedScopes: {{ .Values.oidc.requestedScopes | toJson }}
+    enablePKCEAuthentication: {{ .Values.oidc.enablePKCEAuthentication }}
+  {{- end }}
   
   # # Ignores default field mutations added by External Secrets Operator
   # resource.customizations.ignoreDifferences.external-secrets.io_ExternalSecret: |

@@ -8,9 +8,10 @@ metadata:
     {{- include "argocd.labels" . | nindent 4 }}
 data:
   # Default role for authenticated users who aren't explicitly mapped
-  policy.default: role:readonly
+  policy.default: {{ .Values.oidc.rbac.defaultPolicy | quote }}
+  scopes: '[groups]'
 
   # Policy CSV mapping IdP groups to Argo CD roles
   policy.csv: |
-    # Grant admin access to members of the "{{ .Values.generateAuthentikOAuthSecrets.adminGroup }}" IdP group
-    g, {{ .Values.generateAuthentikOAuthSecrets.adminGroup }}, role:admin
+    g, {{ .Values.oidc.rbac.adminGroup }}, role:admin
+    g, {{ .Values.oidc.rbac.userGroup }}, role:readonly

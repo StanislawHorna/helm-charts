@@ -27,24 +27,3 @@ argocd-bootstrap
     - name: "server.secretkey"
       value_length: 32
 {{- end -}}
-
-{{/* Helper for Authentik Issuer URL */}}
-{{- define "argocd.authentikIssuer" -}}
-{{- printf "%s/application/o/argocd/" ( .Values.generateAuthentikOAuthSecrets.authentikHost | trimSuffix "/" ) -}}
-{{- end -}}
-
-{{- define "argocd.authentikOAuthSecrets.key_name" -}}
-argocd-oauth
-{{- end -}}
-{{- define "argocd.authentikOAuthSecrets" -}}
-- key_name_prefix: {{ .Values.generateAuthentikOAuthSecrets.kvPrefix }}
-  key_name: {{ include "argocd.authentikOAuthSecrets.key_name" . }}
-  service_hostname: {{ .Values.generateAuthentikOAuthSecrets.authentikHost | trimPrefix "https://" | trimPrefix "http://" }}
-  properties:
-    - name: "oidc.clientID"
-      value: "argocd"
-    - name: "oidc.clientSecret"
-      value_length: 32
-    - name: "oidc.issuer"
-      value: "{{ include "argocd.authentikIssuer" . }}"
-{{- end -}}

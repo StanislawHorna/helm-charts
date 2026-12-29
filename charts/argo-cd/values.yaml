@@ -103,11 +103,25 @@ secretsGenerator:
       ClusterSecretStoreName: "secret-store"
       kvName: "keyvault/vault.example.com/terraform"
 
-generateAuthentikOAuthSecrets:
+oidc:
   enabled: true
-  authentikHost: "https://authentik.example.com"
-  kvPrefix: "authentik"
-  adminGroup: "argocd-admin"
+  name: "Kanidm"
+  issuer: "https://idm.example.com/oauth2/openid/argocd"
+  enablePKCEAuthentication: true
+  requestedScopes:
+    - openid
+    - profile
+    - email
+    - groups
+  externalSecret:
+    clusterSecretStoreName: "kv-infrastructure"
+    kvName: "kanidm/apps/idm.example.com/argocd-oauth"
+    clientIdProperty: "client_id"
+    clientSecretProperty: "client_secret"
+  rbac:
+    defaultPolicy: ""
+    adminGroup: "argocd-admin@idm.example.com"
+    userGroup: "argocd-user@idm.example.com"
 
 bootstrap:
   enabled: true
