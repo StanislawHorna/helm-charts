@@ -64,7 +64,12 @@ common:
       access_key_id: ${S3_ACCESS_KEY}
       secret_access_key: ${S3_SECRET_KEY}
       insecure: {{ .Values.mimir.longTermStorage.s3Insecure }}
-      bucket_name: {{ .Values.mimir.longTermStorage.s3Bucket}}
+      bucket_name: {{ .Values.mimir.longTermStorage.s3Bucket }}
+      bucket_lookup_type: {{ default "path" .Values.mimir.longTermStorage.s3BucketLookupType }}
+      {{- if and .Values.grafana.selfSingedRootCA.enabled (not .Values.mimir.longTermStorage.s3Insecure) }}
+      http:
+        tls_ca_path: /etc/ssl/certs/root-ca.crt
+      {{- end }}
   {{ else }}
     # Fallback to local disk if S3 is disabled.
     backend: filesystem

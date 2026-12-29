@@ -105,6 +105,7 @@ mimir:
     enabled: true
     s3Endpoint: "rust-fs.rust-fs.svc.cluster.local:9000"
     s3Bucket: "mimir-data"
+    s3BucketLookupType: "path"
     s3Insecure: false
     localCacheRetention: 8d
 

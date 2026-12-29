@@ -28,6 +28,11 @@ spec:
         - name: {{ include "lgtm-stack.componentAppName" . }}-storage
           persistentVolumeClaim:
             claimName: {{ include "lgtm-stack.componentPVC" . }}
+        {{- if .Values.grafana.selfSingedRootCA.enabled }}
+        - name: ca-volume
+          secret:
+            secretName: self-signed-root-ca
+        {{- end }}
 
       containers:
         - name: mimir
@@ -71,6 +76,12 @@ spec:
               mountPath: etc/mimir/conf
             - name: {{ include "lgtm-stack.componentAppName" . }}-storage
               mountPath: {{ include "lgtm-stack.Mimir.defaultLocalPath" . }}
+            {{- if .Values.grafana.selfSingedRootCA.enabled }}
+            - name: ca-volume
+              mountPath: /etc/ssl/certs/root-ca.crt
+              subPath: root-ca.crt
+              readOnly: true
+            {{- end }}
 
           startupProbe:
             httpGet:
