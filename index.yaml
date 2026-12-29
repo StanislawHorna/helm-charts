@@ -24,6 +24,16 @@ entries:
   argo-cd:
   - apiVersion: v2
     appVersion: v2.10.0
+    created: "2026-12-29T16:05:25.053336134Z"
+    description: Minimal custom Helm chart for Argo CD
+    digest: 4f4eadf510b8354626eb043faf05033c1b8f5ec4fe25fd896f93b341046dc223
+    name: argo-cd
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/argo-cd-0.0.5/argo-cd-0.0.5.tgz
+    version: 0.0.5
+  - apiVersion: v2
+    appVersion: v2.10.0
     created: "2026-12-29T09:00:58.550468517Z"
     description: Minimal custom Helm chart for Argo CD
     digest: 955af56f318dc1f88e34c5c344e04c950df0eae2682995cbe5e803db954163dc
@@ -1943,4 +1953,4 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/zensical-site-0.0.1/zensical-site-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-29T09:00:58.550657186Z"
+generated: "2026-12-29T16:05:25.053479738Z"
