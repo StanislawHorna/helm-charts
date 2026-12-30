@@ -7,22 +7,32 @@ metadata:
     app: loki
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: {{ include "lgtm-stack.componentAppName" . }}
   template:
     metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/loki/configmap.yaml") . | sha256sum }}
       labels:
         app: {{ include "lgtm-stack.componentAppName" . }}
     spec:
+      terminationGracePeriodSeconds: 120
       volumes:
         - name: {{ include "lgtm-stack.componentAppName" . }}-config
           configMap:
             name: {{ include "lgtm-stack.componentConfig" . }}
-            
+
         - name: {{ include "lgtm-stack.componentAppName" . }}-storage
           persistentVolumeClaim:
             claimName: {{ include "lgtm-stack.componentPVC" . }}
+        {{- if .Values.grafana.selfSingedRootCA.enabled }}
+        - name: ca-volume
+          secret:
+            secretName: self-signed-root-ca
+        {{- end }}
 
       containers:
         - name: loki
@@ -30,6 +40,31 @@ spec:
           args:
             - "-config.file=/etc/loki/conf/config.yaml"
             - "-config.expand-env=true"
+          env:
+            {{- $goMemLimit := include "lgtm-stack.Loki.goMemLimit" . }}
+            {{- if $goMemLimit }}
+            - name: GOMEMLIMIT
+              value: {{ $goMemLimit | quote }}
+            {{- end }}
+            {{- if .Values.loki.longTermStorage.enabled }}
+            - name: S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: loki-s3-creds
+                  key: access-key
+            - name: S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: loki-s3-creds
+                  key: secret-key
+            {{- if and .Values.grafana.selfSingedRootCA.enabled (not .Values.loki.longTermStorage.s3Insecure) }}
+            - name: SSL_CERT_FILE
+              value: /etc/ssl/certs/root-ca.crt
+            {{- end }}
+            {{- end }}
+            {{- with .Values.loki.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           ports:
             - containerPort: 3100
           resources:
@@ -39,6 +74,12 @@ spec:
               mountPath: etc/loki/conf
             - name: {{ include "lgtm-stack.componentAppName" . }}-storage
               mountPath: /data
+            {{- if .Values.grafana.selfSingedRootCA.enabled }}
+            - name: ca-volume
+              mountPath: /etc/ssl/certs/root-ca.crt
+              subPath: root-ca.crt
+              readOnly: true
+            {{- end }}
 
           readinessProbe:
             httpGet:
