@@ -454,6 +454,34 @@ entries:
   lgtm-stack-single-node:
   - apiVersion: v2
     appVersion: 1.0.0
+    created: "2026-12-30T22:16:29.045790624Z"
+    dependencies:
+    - condition: crds.enabled
+      name: crds
+      repository: ""
+      version: 0.0.0
+    - condition: kubeStateMetrics.enabled
+      name: kube-state-metrics
+      repository: https://prometheus-community.github.io/helm-charts
+      version: 7.2.0
+    - condition: nodeExporter.enabled
+      name: prometheus-node-exporter
+      repository: https://prometheus-community.github.io/helm-charts
+      version: 4.52.0
+    - condition: alloy.enabled
+      name: alloy
+      repository: https://grafana.github.io/helm-charts
+      version: 1.2.1
+    description: A Helm chart for the LGTM stack (Loki, Grafana, Tempo, Mimir, Alloy)
+      for a single node cluster.
+    digest: 0dfbdd1586fc69c36bdef49d0e26e8b3bef8ac4ac2ed0439df7b32d691e51192
+    name: lgtm-stack-single-node
+    type: application
+    urls:
+    - https://github.com/StanislawHorna/helm-charts/releases/download/lgtm-stack-single-node-0.5.5/lgtm-stack-single-node-0.5.5.tgz
+    version: 0.5.5
+  - apiVersion: v2
+    appVersion: 1.0.0
     created: "2026-12-29T19:46:00.822757638Z"
     dependencies:
     - condition: crds.enabled
@@ -1981,4 +2009,4 @@ entries:
     urls:
     - https://github.com/StanislawHorna/helm-charts/releases/download/zensical-site-0.0.1/zensical-site-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-29T19:46:00.822993118Z"
+generated: "2026-12-30T22:16:29.046176123Z"
